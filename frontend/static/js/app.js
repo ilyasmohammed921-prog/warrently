@@ -236,37 +236,47 @@ function initialize() {
    STORAGE
    ========================================================= */
 
-function loadProducts() {
-
+async function loadProducts() {
     try {
+        const response = await fetch("/demo-api/products");
 
-        const saved =
-            localStorage.getItem(STORAGE_KEY);
-
-        if (saved) {
-
-            products =
-                JSON.parse(saved);
-
-        } else {
-
-            products =
-                [...sampleProducts];
-
-            saveProducts();
-
+        if (!response.ok) {
+            throw new Error("Unable to load products");
         }
 
+        const savedProducts = await response.json();
+
+        products = await Promise.all(savedProducts.map(async product => {
+            if (product.image_key) {
+                try {
+                    const imageResponse = await fetch(
+                        `/demo-api/products/image-url?key=${encodeURIComponent(product.image_key)}`
+                    );
+
+                    if (imageResponse.ok) {
+                        const data = await imageResponse.json();
+                        product.image = data.image_url;
+                    }
+                } catch (error) {
+                    console.error("Unable to load product image:", product.name);
+                }
+            }
+
+            return product;
+        }));
+
+        renderApplication();
     } catch (error) {
+        console.error("Unable to load products from API:", error);
 
-        console.error(
-            "Unable to load products:",
-            error
-        );
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            products = saved ? JSON.parse(saved) : [...sampleProducts];
+        } catch (_) {
+            products = [...sampleProducts];
+        }
 
-        products =
-            [...sampleProducts];
-
+        renderApplication();
     }
 }
 
