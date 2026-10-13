@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Warrently | Warranty Management</title>
+
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-logo">
+                <span>W</span>
+            </div>
+
+            <div>
+                <h2>Warrently</h2>
+                <p>Warranty Management</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#products" class="nav-item" data-section="products">
+                <span class="nav-icon">▣</span>
+                <span>My Products</span>
+                <span class="nav-count" id="productCount">0</span>
+            </a>
+
+            <a href="#expiring" class="nav-item" data-section="expiring">
+                <span class="nav-icon">◷</span>
+                <span>Expiring Soon</span>
+            </a>
+
+            <a href="#documents" class="nav-item" data-section="documents">
+                <span class="nav-icon">▤</span>
+                <span>Documents</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="storage-card">
+
+                <div class="storage-top">
+                    <span>Storage</span>
+                    <strong>18%</strong>
+                </div>
+
+                <div class="storage-bar">
+                    <div class="storage-progress"></div>
+                </div>
+
+                <small>1.8 GB of 10 GB used</small>
+
+            </div>
+
+            <button class="settings-btn">
+                ⚙
+                <span>Settings</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <button class="mobile-menu" id="mobileMenu">
+                ☰
+            </button>
+
+            <div class="breadcrumb">
+                <span>Warrently</span>
+                <strong>/</strong>
+                <span id="pageTitle">Dashboard</span>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search products..."
+                    >
+                </div>
+
+                <button class="notification-btn" id="notificationBtn">
+                    🔔
+                    <span class="notification-dot"></span>
+                </button>
+
+                <div class="profile">
+                    <div class="profile-avatar">IK</div>
+
+                    <div class="profile-info">
+                        <strong>Ilyas Khan</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+        <section class="content">
+
+            <!-- HERO -->
+            <div class="hero">
+
+                <div class="hero-content">
+
+                    <span class="hero-label">
+                        WARRANTY CONTROL CENTER
+                    </span>
+
+                    <h1>
+                        Protect what you own.
+                        <span>Know what is covered.</span>
+                    </h1>
+
+                    <p>
+                        Manage your products, warranties, receipts and
+                        expiration dates from one secure dashboard.
+                    </p>
+
+                    <button class="hero-btn" id="heroAddBtn">
+                        + Add Product
+                    </button>
+
+                </div>
+
+                <div class="hero-decoration">
+
+                    <div class="hero-circle circle-one"></div>
+                    <div class="hero-circle circle-two"></div>
+
+                    <div class="hero-device">
+                        <div class="device-screen">
+                            <span>W</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">
+                        ▣
+                    </div>
+
+                    <div>
+                        <span>Total Products</span>
+                        <strong id="totalProducts">0</strong>
+                        <small>Registered products</small>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        ✓
+                    </div>
+
+                    <div>
+                        <span>Active Warranties</span>
+                        <strong id="activeWarranties">0</strong>
+                        <small>Currently protected</small>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon warning">
+                        !
+                    </div>
+
+                    <div>
+                        <span>Expiring Soon</span>
+                        <strong id="expiringWarranties">0</strong>
+                        <small>Within 90 days</small>
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon purple">
+                        ▤
+                    </div>
+
+                    <div>
+                        <span>Documents</span>
+                        <strong id="totalDocuments">0</strong>
+                        <small>Receipts & files</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SECTION HEADER -->
+            <div class="section-header">
+
+                <div>
+                    <span class="section-eyebrow">PRODUCT INVENTORY</span>
+                    <h2>My Products</h2>
+                    <p>Keep every warranty and purchase record organized.</p>
+                </div>
+
+                <div class="section-actions">
+
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="warning">Expiring Soon</option>
+                        <option value="expired">Expired</option>
+                    </select>
+
+                    <button class="add-product-btn" id="addProductBtn">
+                        + Add Product
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT LIST -->
+            <div class="product-grid" id="productGrid"></div>
+
+
+            <!-- EMPTY STATE -->
+            <div class="empty-state" id="emptyState">
+
+                <div class="empty-icon">
+                    ▣
+                </div>
+
+                <h3>No products found</h3>
+
+                <p>
+                    Add your first product to start managing its warranty.
+                </p>
+
+                <button class="add-product-btn" id="emptyAddBtn">
+                    + Add Product
+                </button>
+
+            </div>
+
+
+            <!-- REMINDER SECTION -->
+            <section class="reminder-section">
+
+                <div class="section-header small">
+
+                    <div>
+                        <span class="section-eyebrow">ATTENTION REQUIRED</span>
+                        <h2>Warranty Reminders</h2>
+                    </div>
+
+                </div>
+
+                <div id="reminderList" class="reminder-list"></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- ADD PRODUCT MODAL -->
+    <div class="modal" id="productModal">
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+
+                <div>
+                    <span class="section-eyebrow">PRODUCT REGISTRATION</span>
+                    <h2>Add Product</h2>
+                </div>
+
+                <button class="modal-close" id="closeModal">
+                    ×
+                </button>
+
+            </div>
+
+
+            <form id="productForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label>Product Name *</label>
+
+                        <input
+                            type="text"
+                            id="productName"
+                            placeholder="Example: MacBook Air M3"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Brand</label>
+
+                        <input
+                            type="text"
+                            id="brand"
+                            placeholder="Apple"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Model</label>
+
+                        <input
+                            type="text"
+                            id="model"
+                            placeholder="MacBook Air M3"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Serial Number</label>
+
+                        <input
+                            type="text"
+                            id="serialNumber"
+                            placeholder="Serial number"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Retailer</label>
+
+                        <input
+                            type="text"
+                            id="retailer"
+                            placeholder="Amazon / Croma / Store"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Purchase Date *</label>
+
+                        <input
+                            type="date"
+                            id="purchaseDate"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Warranty Expiry *</label>
+
+                        <input
+                            type="date"
+                            id="expiryDate"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Purchase Price</label>
+
+                        <input
+                            type="number"
+                            id="price"
+                            placeholder="₹ 0"
+                            min="0"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Product Image</label>
+
+                        <div class="upload-box">
+
+                            <input
+                                type="file"
+                                id="productImage"
+                                accept="image/*"
+                            >
+
+                            <div id="imagePreview">
+                                <span>＋</span>
+                                <p>Upload product image</p>
+                                <small>JPG, PNG up to 5 MB</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Receipt / Warranty Document</label>
+
+                        <div class="document-upload">
+
+                            <input
+                                type="file"
+                                id="documentFile"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                            >
+
+                            <span>▤</span>
+
+                            <div>
+                                <strong id="documentName">
+                                    Upload document
+                                </strong>
+
+                                <small>
+                                    PDF, JPG or PNG up to 10 MB
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="cancel-btn"
+                        id="cancelModal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="save-btn"
+                    >
+                        Save Product
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✓</span>
+        <div>
+            <strong id="toastTitle">Success</strong>
+            <p id="toastMessage">Product added successfully.</p>
+        </div>
+    </div>
+
+
+    <script src="static/js/app.js"></script>
+
+</body>
+</html>

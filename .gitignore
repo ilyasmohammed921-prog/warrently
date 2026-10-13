@@ -1,0 +1,22 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Private product data and backups
+warrently-products-backup.json
+migrated-products-preview.json
+backend/warrently-products-backup.json
+backend/migrated-products-preview.json
+
+# Local and temporary files
+*.log
+.DS_Store
+
+# Backup copies
+*.backup
+*.bak
+*.pem
