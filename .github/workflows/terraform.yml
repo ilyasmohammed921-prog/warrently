@@ -35,6 +35,13 @@ jobs:
         with:
           terraform_version: "1.13.5"
 
+      - name: Inspect module provider constraints
+        run: |
+          terraform init -backend=false -upgrade || true
+          echo "Searching downloaded modules for AWS provider constraints..."
+          find .terraform/modules -type f -name '*.tf' -print0 2>/dev/null \
+            | xargs -0 -r grep -nE 'version.*(< 6\.0\.0|< 6)' || true
+
       - name: Check formatting
         run: terraform fmt -check -recursive
 
