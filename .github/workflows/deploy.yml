@@ -1,0 +1,64 @@
+name: Warrently CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build and Deploy to EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configuration
+        run: |
+          docker compose version
+          docker compose config -q
+
+      - name: Build backend image
+        run: docker build -t warrently-backend:ci ./backend
+
+      - name: Build frontend image
+        run: docker build -t warrently-frontend:ci ./frontend
+
+      - name: Configure SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/warrently.pem
+          chmod 600 ~/.ssh/warrently.pem
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: Package application source
+        run: git archive --format=tar HEAD > warrently.tar
+
+      - name: Copy source to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+        run: |
+          scp -i ~/.ssh/warrently.pem warrently.tar \
+            "$EC2_USERNAME@$EC2_HOST:/tmp/warrently.tar"
+
+      - name: Deploy application
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/warrently.pem "$EC2_USERNAME@$EC2_HOST" 'bash -s' <<'REMOTE'
+            set -e
+            cd /home/ec2-user/warrently
+            tar -xf /tmp/warrently.tar
+            rm -f /tmp/warrently.tar
+            docker compose --env-file backend/.env build
+            docker compose --env-file backend/.env up -d
+            curl --fail --retry 5 --retry-delay 3 http://127.0.0.1:8081/api/health
+          REMOTE
