@@ -20,3 +20,17 @@ backend/migrated-products-preview.json
 *.backup
 *.bak
 *.pem
+
+
+
+# Terraform generated files and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Terraform variable files
+*.tfvars
+!terraform.tfvars.example
+
