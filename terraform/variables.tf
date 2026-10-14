@@ -26,7 +26,7 @@ variable "eks_cluster_name" {
 variable "eks_kubernetes_version" {
   description = "Kubernetes version for EKS; confirm AWS support before deployment"
   type        = string
-  default     = "1.33"
+  default     = "1.34"
 }
 
 variable "eks_node_instance_type" {
