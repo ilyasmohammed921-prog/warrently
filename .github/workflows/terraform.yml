@@ -1,4 +1,3 @@
-
 name: Warrently Terraform Validation
 
 on:
@@ -8,12 +7,14 @@ on:
     paths:
       - "terraform/**"
       - ".github/workflows/terraform.yml"
+
   pull_request:
     branches:
       - main
     paths:
       - "terraform/**"
       - ".github/workflows/terraform.yml"
+
   workflow_dispatch:
 
 jobs:
@@ -38,12 +39,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Initialize Terraform
-        run: terraform init -backend=false -upgrade || true
-
-      - name: Show provider requirements
-        if: always()
-        run: terraform providers
+        run: terraform init -backend=false
 
       - name: Validate configuration
         run: terraform validate
-
