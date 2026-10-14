@@ -281,16 +281,6 @@ async function loadProducts() {
 }
 
 
-function saveProducts() {
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(products)
-    );
-
-}
-
-
 /* =========================================================
    EVENTS
    ========================================================= */
@@ -1686,3 +1676,52 @@ window.Warrently = {
 console.log(
     "Warrently UI initialized successfully."
 );
+
+
+
+/* =========================================================
+   SAVE PRODUCTS — LOCAL STORAGE + S3 BACKEND
+   ========================================================= */
+
+async function saveProducts() {
+    // Keep a local backup in the browser
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(products)
+    );
+
+    try {
+        const response = await fetch("/api/products", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(products)
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP ${response.status}: Failed to save products`
+            );
+        }
+
+        console.log("Products saved successfully to S3.");
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            "Failed to save products to the backend:",
+            error
+        );
+
+        showToast(
+            "Save failed",
+            "Products could not be saved to S3. Please try again.",
+            "error"
+        );
+
+        return false;
+    }
+}
+
