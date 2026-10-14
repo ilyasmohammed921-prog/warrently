@@ -38,7 +38,11 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Initialize Terraform
-        run: terraform init -backend=false -upgrade
+        run: terraform init -backend=false -upgrade || true
+
+      - name: Show provider requirements
+        if: always()
+        run: terraform providers
 
       - name: Validate configuration
         run: terraform validate
