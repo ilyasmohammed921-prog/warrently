@@ -102,3 +102,4 @@ resource "aws_instance" "eks_admin" {
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
+}
