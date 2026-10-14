@@ -1,3 +1,4 @@
+
 name: Warrently CI/CD Pipeline
 
 on:
@@ -55,10 +56,32 @@ jobs:
         run: |
           ssh -i ~/.ssh/warrently.pem "$EC2_USERNAME@$EC2_HOST" 'bash -s' <<'REMOTE'
             set -e
+
             cd /home/ec2-user/warrently
+
             tar -xf /tmp/warrently.tar
             rm -f /tmp/warrently.tar
+
             docker compose --env-file backend/.env build
             docker compose --env-file backend/.env up -d
-            curl --fail --retry 5 --retry-delay 3 http://127.0.0.1:8081/api/health
+
+            echo "Checking Warrently application health..."
+
+            for i in $(seq 1 12); do
+              if curl --fail --silent --show-error \
+                http://127.0.0.1:8081/api/health; then
+                echo
+                echo "Warrently health check passed"
+                exit 0
+              fi
+
+              echo "Waiting for Warrently to become healthy... ($i/12)"
+              sleep 5
+            done
+
+            echo "Warrently health check failed"
+            docker compose --env-file backend/.env ps
+            docker compose --env-file backend/.env logs --tail=80 backend
+            exit 1
           REMOTE
+
