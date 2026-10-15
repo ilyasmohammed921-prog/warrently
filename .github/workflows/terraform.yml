@@ -15,6 +15,9 @@ on:
       - ".github/workflows/terraform.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   terraform:
     name: Validate Terraform
@@ -42,15 +45,15 @@ jobs:
       - name: Validate configuration
         run: terraform validate
 
-      - name: Verify lock file
+      - name: Verify AWS provider lock
         run: |
-          pwd
-          ls -la .terraform.lock.hcl
+          test -f .terraform.lock.hcl
           grep -A 3 'provider "registry.terraform.io/hashicorp/aws"' .terraform.lock.hcl
 
       - name: Upload updated provider lock file
         uses: actions/upload-artifact@v4
         with:
           name: terraform-provider-lock
-          path: terraform/.terraform.lock.hcl
+          path: ${{ github.workspace }}/terraform/.terraform.lock.hcl
           if-no-files-found: error
+          retention-days: 7
