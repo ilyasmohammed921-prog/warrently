@@ -1,23 +1,18 @@
-cd /home/ec2-user/warrently
-
-cat > .github/workflows/terraform.yml <<'EOF'
 name: Warrently Terraform Validation
 
-on:
+'on':
   push:
     branches:
       - main
     paths:
-      - "terraform/**"
-      - ".github/workflows/terraform.yml"
-
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
   pull_request:
     branches:
       - main
     paths:
-      - "terraform/**"
-      - ".github/workflows/terraform.yml"
-
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
   workflow_dispatch:
 
 permissions:
@@ -39,7 +34,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.13.5"
+          terraform_version: '1.13.5'
 
       - name: Initialize Terraform and select compatible provider
         run: terraform init -backend=false -upgrade
@@ -54,4 +49,3 @@ jobs:
           path: terraform/.terraform.lock.hcl
           include-hidden-files: true
           if-no-files-found: error
-EOF
