@@ -41,3 +41,10 @@ jobs:
 
       - name: Validate configuration
         run: terraform validate
+
+      - name: Upload updated provider lock file
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-provider-lock
+          path: terraform/.terraform.lock.hcl
+          if-no-files-found: error
