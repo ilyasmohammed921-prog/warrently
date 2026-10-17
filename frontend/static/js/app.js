@@ -76,6 +76,9 @@ const totalDocuments =
 const productCount =
     document.getElementById("productCount");
 
+const expiringCount =
+    document.getElementById("expiringCount");
+
 const reminderList =
     document.getElementById("reminderList");
 
@@ -1202,6 +1205,9 @@ function renderStats() {
         active;
 
     expiringWarranties.textContent =
+        warning;
+
+    expiringCount.textContent =
         warning;
 
     totalDocuments.textContent =
