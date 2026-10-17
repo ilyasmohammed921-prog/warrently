@@ -1,87 +1,103 @@
-
-name: Warrently CI/CD Pipeline
+name: Warrently EKS CI/CD
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ACCOUNT_ID: '062773947189'
+  EKS_CLUSTER_NAME: warrently-eks
+  K8S_NAMESPACE: warrently
+
 jobs:
-  deploy:
-    name: Build and Deploy to EC2
+  build-and-push:
+    name: Build and Push Images to ECR
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Validate Docker Compose configuration
-        run: |
-          docker compose version
-          docker compose config -q
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::062773947189:role/WarrentlyGitHubActionsRole
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Build backend image
-        run: docker build -t warrently-backend:ci ./backend
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build frontend image
-        run: docker build -t warrently-frontend:ci ./frontend
-
-      - name: Configure SSH
+      - name: Build and push backend image
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/warrently.pem
-          chmod 600 ~/.ssh/warrently.pem
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          set -euo pipefail
+          docker build -t "$REGISTRY/warrently-backend:$IMAGE_TAG" ./backend
+          docker push "$REGISTRY/warrently-backend:$IMAGE_TAG"
 
-      - name: Package application source
-        run: git archive --format=tar HEAD > warrently.tar
-
-      - name: Copy source to EC2
+      - name: Build and push frontend image
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          scp -i ~/.ssh/warrently.pem warrently.tar \
-            "$EC2_USERNAME@$EC2_HOST:/tmp/warrently.tar"
+          set -euo pipefail
+          docker build -t "$REGISTRY/warrently-frontend:$IMAGE_TAG" ./frontend
+          docker push "$REGISTRY/warrently-frontend:$IMAGE_TAG"
 
-      - name: Deploy application
+  deploy-to-eks:
+    name: Deploy to Private EKS
+    needs: build-and-push
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 15
+
+    steps:
+      - name: Configure kubectl for EKS
+        run: |
+          set -euo pipefail
+          aws eks update-kubeconfig \
+            --name "$EKS_CLUSTER_NAME" \
+            --region "$AWS_REGION"
+
+      - name: Verify target deployments
+        run: |
+          set -euo pipefail
+          kubectl get deployment backend frontend -n "$K8S_NAMESPACE"
+          kubectl get service backend frontend -n "$K8S_NAMESPACE"
+
+      - name: Deploy new images to EKS
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/warrently.pem "$EC2_USERNAME@$EC2_HOST" 'bash -s' <<'REMOTE'
-            set -e
+          set -euo pipefail
+          kubectl set image deployment/backend \
+            warrently-backend="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/warrently-backend:$IMAGE_TAG" \
+            -n "$K8S_NAMESPACE"
 
-            cd /home/ec2-user/warrently
+          kubectl set image deployment/frontend \
+            warrently-frontend="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/warrently-frontend:$IMAGE_TAG" \
+            -n "$K8S_NAMESPACE"
 
-            tar -xf /tmp/warrently.tar
-            rm -f /tmp/warrently.tar
+          kubectl rollout status deployment/backend \
+            -n "$K8S_NAMESPACE" --timeout=5m
 
-            docker compose --env-file backend/.env build
-            docker compose --env-file backend/.env up -d
+          kubectl rollout status deployment/frontend \
+            -n "$K8S_NAMESPACE" --timeout=5m
 
-            echo "Checking Warrently application health..."
-
-            for i in $(seq 1 12); do
-              if curl --fail --silent --show-error \
-                http://127.0.0.1:8081/api/health; then
-                echo
-                echo "Warrently health check passed"
-                exit 0
-              fi
-
-              echo "Waiting for Warrently to become healthy... ($i/12)"
-              sleep 5
-            done
-
-            echo "Warrently health check failed"
-            docker compose --env-file backend/.env ps
-            docker compose --env-file backend/.env logs --tail=80 backend
-            exit 1
-          REMOTE
-
+      - name: Verify deployed images
+        run: |
+          kubectl get deployment backend frontend -n "$K8S_NAMESPACE" \
+            -o custom-columns='DEPLOYMENT:.metadata.name,IMAGES:.spec.template.spec.containers[*].image,READY:.status.readyReplicas'
