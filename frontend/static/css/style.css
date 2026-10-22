@@ -2126,3 +2126,10 @@ a {
 .status-expired {
     color: #E88787;
 }
+function updateDocumentCount(count) {
+    const documentCountElement = document.getElementById("documentCount");
+
+    if (documentCountElement) {
+        documentCountElement.textContent = count;
+    }
+}
